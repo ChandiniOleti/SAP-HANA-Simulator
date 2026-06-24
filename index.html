@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAP HANA Business Performance Analytics Dashboard - Simulator</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <i class="fa-solid fa-chart-line logo-icon"></i>
+        <h1>SAP HANA Analytics & Database Explorer</h1>
+      </div>
+      <div class="sys-status">
+        <span class="status-indicator online"></span>
+        <span class="status-text">HDB SYSTEM (DB Admin) | Connected</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <div class="workspace-grid">
+      
+      <!-- LEFT COLUMN: SAP HANA Studio & SQL Console -->
+      <section class="hana-studio-panel">
+        <div class="panel-header">
+          <i class="fa-solid fa-microchip"></i>
+          <h2>SAP HANA Studio Workspace</h2>
+        </div>
+
+        <div class="studio-layout">
+          <!-- Systems Explorer Sidebar -->
+          <aside class="systems-explorer">
+            <h3><i class="fa-solid fa-network-wired"></i> Systems</h3>
+            <div class="explorer-tree">
+              <div class="tree-node system"><i class="fa-solid fa-database"></i> HDB (SYSTEM)</div>
+              
+              <!-- Catalog Node -->
+              <div class="tree-node folder active"><i class="fa-solid fa-folder-open"></i> Catalog</div>
+              <div class="tree-node schema"><i class="fa-solid fa-folder"></i> ANALYTICS_DB</div>
+              <div class="tree-node leaf-table" onclick="loadTableSchema('CUSTOMERS')"><i class="fa-solid fa-table"></i> CUSTOMERS</div>
+              <div class="tree-node leaf-table" onclick="loadTableSchema('PRODUCTS')"><i class="fa-solid fa-table"></i> PRODUCTS</div>
+              <div class="tree-node leaf-table" onclick="loadTableSchema('SALES')"><i class="fa-solid fa-table"></i> SALES</div>
+              
+              <!-- Content Node -->
+              <div class="tree-node folder active"><i class="fa-solid fa-folder-open"></i> Content (Packages)</div>
+              <div class="tree-node package"><i class="fa-solid fa-cubes"></i> sap.hana.analytics</div>
+              <div class="tree-node leaf-view active" onclick="loadCalculationView()"><i class="fa-solid fa-diagram-project"></i> CV_SALES_PERFORMANCE</div>
+            </div>
+          </aside>
+
+          <!-- Main Interactive Viewport (SQL Console & Modeler) -->
+          <main class="studio-viewport">
+            <div class="viewport-tabs">
+              <button class="v-tab-btn active" id="tab-sql-console"><i class="fa-solid fa-terminal"></i> SQL Console</button>
+              <button class="v-tab-btn" id="tab-view-modeler"><i class="fa-solid fa-bezier-curve"></i> Calculation View Modeler</button>
+            </div>
+
+            <!-- SQL Console View -->
+            <div class="viewport-content" id="content-sql-console">
+              <div class="sql-editor-container">
+                <div class="editor-header">
+                  <span>SQL Editor: ANALYTICS_DB</span>
+                  <button class="run-btn" id="btn-run-sql" title="Execute Query (F8)"><i class="fa-solid fa-play"></i> Run (F8)</button>
+                </div>
+                <textarea id="sql-query-input" spellcheck="false">SELECT 
+  "CATEGORY",
+  SUM("QUANTITY") AS "TOTAL_QTY",
+  SUM("SALES_AMOUNT") AS "REVENUE"
+FROM "_SYS_BIC"."sap.hana.analytics/CV_SALES_PERFORMANCE"
+GROUP BY "CATEGORY"
+ORDER BY "REVENUE" DESC;</textarea>
+              </div>
+
+              <!-- SQL Query Results -->
+              <div class="sql-results-container">
+                <div class="results-header">
+                  <span><i class="fa-solid fa-table-list"></i> Query Execution Output</span>
+                  <span id="rows-count" class="badge">3 Rows</span>
+                </div>
+                <div class="results-scroll">
+                  <table class="results-table" id="results-output-table">
+                    <thead>
+                      <!-- Dynamic headers -->
+                    </thead>
+                    <tbody>
+                      <!-- Dynamic data rows -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- View Modeler View -->
+            <div class="viewport-content hidden" id="content-view-modeler">
+              <div class="modeler-canvas">
+                <!-- Node 5: Semantics -->
+                <div class="modeler-node node-semantics" onclick="showNodeDetails('semantics')">
+                  <div class="node-icon"><i class="fa-solid fa-circle-check"></i></div>
+                  <div class="node-info">
+                    <h4>Semantics</h4>
+                    <p>Expose Attributes & Measures</p>
+                  </div>
+                </div>
+
+                <div class="modeler-connector"><i class="fa-solid fa-arrow-up"></i></div>
+
+                <!-- Node 4: Aggregation -->
+                <div class="modeler-node node-aggregation" onclick="showNodeDetails('aggregation')">
+                  <div class="node-icon"><i class="fa-solid fa-calculator"></i></div>
+                  <div class="node-info">
+                    <h4>Aggregation</h4>
+                    <p>SUM(SALES_AMOUNT), SUM(QUANTITY)</p>
+                  </div>
+                </div>
+
+                <div class="modeler-connector"><i class="fa-solid fa-arrow-up"></i></div>
+
+                <!-- Node 3: Join Customer -->
+                <div class="modeler-node node-join" onclick="showNodeDetails('join2')">
+                  <div class="node-icon"><i class="fa-solid fa-code-merge"></i></div>
+                  <div class="node-info">
+                    <h4>Join_Customer (Inner Join)</h4>
+                    <p>Join on CUSTOMER_ID</p>
+                  </div>
+                </div>
+
+                <div class="modeler-connector"><i class="fa-solid fa-arrow-up"></i></div>
+
+                <!-- Modeler Base Projections -->
+                <div class="modeler-base-projections">
+                  <div class="modeler-node node-projection" onclick="showNodeDetails('join1')">
+                    <div class="node-icon"><i class="fa-solid fa-code-merge"></i></div>
+                    <div class="node-info">
+                      <h4>Join_Product (Inner Join)</h4>
+                      <p>Join on PRODUCT_ID</p>
+                    </div>
+                  </div>
+                  
+                  <div class="modeler-node node-projection" onclick="showNodeDetails('proj_customers')">
+                    <div class="node-icon"><i class="fa-solid fa-table"></i></div>
+                    <div class="node-info">
+                      <h4>Proj_Customers</h4>
+                      <p>Source: CUSTOMERS</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="modeler-connector"><i class="fa-solid fa-arrow-up"></i></div>
+
+                <!-- Bottom Projections -->
+                <div class="modeler-base-projections">
+                  <div class="modeler-node node-projection" onclick="showNodeDetails('proj_sales')">
+                    <div class="node-icon"><i class="fa-solid fa-table"></i></div>
+                    <div class="node-info">
+                      <h4>Proj_Sales</h4>
+                      <p>Source: SALES</p>
+                    </div>
+                  </div>
+                  <div class="modeler-node node-projection" onclick="showNodeDetails('proj_products')">
+                    <div class="node-icon"><i class="fa-solid fa-table"></i></div>
+                    <div class="node-info">
+                      <h4>Proj_Products</h4>
+                      <p>Source: PRODUCTS</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modeler Detail Drawer -->
+              <div class="modeler-details" id="modeler-info-drawer">
+                <h3><i class="fa-solid fa-info-circle"></i> View Node Properties</h3>
+                <div id="modeler-details-content">
+                  <p>Click any view modeler node on the canvas to inspect its join conditions, mappings, and field categories.</p>
+                </div>
+              </div>
+            </div>
+
+          </main>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Business Intelligence Dashboard & Code Explorer -->
+      <section class="dashboard-analytics-panel">
+        <div class="dashboard-tabs">
+          <button class="db-tab-btn active" id="tab-bi-dashboard"><i class="fa-solid fa-chart-pie"></i> Business Performance Analytics</button>
+          <button class="db-tab-btn" id="tab-hana-code"><i class="fa-solid fa-code"></i> HANA Code Explorer</button>
+        </div>
+
+        <!-- BI Dashboard View -->
+        <div class="dashboard-viewport" id="content-bi-dashboard">
+          <div class="kpi-cards-grid">
+            <div class="kpi-card">
+              <span class="kpi-title">Total Gross Revenue</span>
+              <strong class="kpi-value" id="kpi-revenue">₹0.00</strong>
+              <span class="kpi-status green"><i class="fa-solid fa-arrow-trend-up"></i> +12.4% vs prev month</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-title">Sales Volume (Units)</span>
+              <strong class="kpi-value" id="kpi-volume">0</strong>
+              <span class="kpi-status green"><i class="fa-solid fa-arrow-trend-up"></i> +8.2% vs prev month</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-title">Customer Count</span>
+              <strong class="kpi-value" id="kpi-customers">0</strong>
+              <span class="kpi-status blue"><i class="fa-solid fa-circle-check"></i> High engagement</span>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-container">
+              <h3>Revenue by Product Category</h3>
+              <div class="canvas-wrapper">
+                <canvas id="categoryChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-container">
+              <h3>Customer Revenue Share</h3>
+              <div class="canvas-wrapper">
+                <canvas id="customerChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-container span-full">
+              <h3>Monthly Sales Revenue Trend</h3>
+              <div class="canvas-wrapper">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HANA Code Explorer View -->
+        <div class="dashboard-viewport hidden" id="content-hana-code">
+          <div class="code-explorer-layout">
+            <div class="code-tabs">
+              <button class="code-tab-btn active" data-snippet="ddl"><i class="fa-solid fa-table"></i> DB Schema & DDL</button>
+              <button class="code-tab-btn" data-snippet="dml"><i class="fa-solid fa-file-import"></i> Seed Data (DML)</button>
+              <button class="code-tab-btn" data-snippet="calcview"><i class="fa-solid fa-bezier-curve"></i> Calculation View (SQL)</button>
+              <button class="code-tab-btn" data-snippet="reporting"><i class="fa-solid fa-magnifying-glass-chart"></i> Analytical Queries</button>
+            </div>
+            <div class="code-viewer-container">
+              <pre><code id="hana-code-display" class="language-sql">
+* Loading HANA script...
+              </code></pre>
+            </div>
+            <div class="code-study-guide">
+              <h4>💡 Interview Prep - SAP HANA Modeling:</h4>
+              <p id="hana-tip-text">SAP HANA supports Column Tables which enable rapid aggregations and high data compression. Calculation Views are modeled graphically to avoid storing redundant aggregated data and are compiled into native SQL executed directly in-memory.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Load Code Snippets -->
+  <script src="hana_code.js"></script>
+  <!-- Load Main Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,735 @@
+:root {
+  --hana-dark-bg: #0b0f19;
+  --hana-panel-bg: #0f172a;
+  --hana-viewport-bg: #090d16;
+  --hana-border-color: #1e293b;
+  --hana-text: #cbd5e1;
+  --hana-accent: #38bdf8;
+  --hana-green: #34d399;
+  --hana-orange: #fb923c;
+  --hana-purple: #c084fc;
+  
+  --dashboard-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  
+  --font-family-main: 'Outfit', sans-serif;
+  --font-family-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family-main);
+  background-color: var(--hana-dark-bg);
+  color: var(--hana-text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* Header */
+.app-header {
+  background-color: var(--hana-dark-bg);
+  border-bottom: 2px solid #020617;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  font-size: 1.6rem;
+  color: var(--hana-accent);
+}
+
+.logo-area h1 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.sys-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  background-color: rgba(56, 189, 248, 0.05);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-indicator.online {
+  background-color: var(--hana-green);
+  box-shadow: 0 0 8px var(--hana-green);
+}
+
+/* Workspace Layout */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex-grow: 1;
+  height: calc(100vh - 48px);
+  overflow: hidden;
+}
+
+/* LEFT COLUMN: SAP HANA Studio */
+.hana-studio-panel {
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid #020617;
+  background-color: var(--hana-panel-bg);
+  overflow: hidden;
+}
+
+.panel-header {
+  background-color: #0b0f19;
+  border-bottom: 1px solid var(--hana-border-color);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-header i {
+  color: var(--hana-accent);
+}
+
+.panel-header h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.studio-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+/* Systems Explorer */
+.systems-explorer {
+  background-color: #0b0f19;
+  border-right: 1px solid var(--hana-border-color);
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.systems-explorer h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.explorer-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tree-node {
+  font-size: 0.85rem;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  color: #94a3b8;
+}
+
+.tree-node:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+  color: #ffffff;
+}
+
+.tree-node.system {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tree-node.folder {
+  margin-left: 10px;
+  font-weight: 500;
+}
+
+.tree-node.schema {
+  margin-left: 24px;
+  color: var(--hana-accent);
+}
+
+.tree-node.leaf-table {
+  margin-left: 36px;
+}
+
+.tree-node.package {
+  margin-left: 24px;
+  color: var(--hana-purple);
+}
+
+.tree-node.leaf-view {
+  margin-left: 36px;
+}
+
+.tree-node.active {
+  color: #ffffff;
+  background-color: rgba(56, 189, 248, 0.08);
+}
+
+/* Studio Viewport (SQL Editor, Modeler) */
+.studio-viewport {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--hana-viewport-bg);
+  overflow: hidden;
+}
+
+.viewport-tabs {
+  display: flex;
+  background-color: #0b0f19;
+  border-bottom: 1px solid var(--hana-border-color);
+}
+
+.v-tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #64748b;
+  padding: 10px 16px;
+  font-family: var(--font-family-main);
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.v-tab-btn:hover {
+  color: #94a3b8;
+}
+
+.v-tab-btn.active {
+  color: var(--hana-accent);
+  border-color: var(--hana-accent);
+  background-color: rgba(56, 189, 248, 0.03);
+}
+
+.viewport-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* SQL Editor */
+.sql-editor-container {
+  height: 45%;
+  border-bottom: 2px solid var(--hana-border-color);
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-header {
+  background-color: #0b0f19;
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #64748b;
+  border-bottom: 1px solid var(--hana-border-color);
+}
+
+.run-btn {
+  background-color: #0f172a;
+  border: 1px solid var(--hana-green);
+  color: var(--hana-green);
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-family-main);
+  font-size: 0.75rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.run-btn:hover {
+  background-color: rgba(52, 211, 153, 0.1);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.2);
+}
+
+#sql-query-input {
+  flex-grow: 1;
+  background-color: #05080f;
+  color: #38bdf8;
+  border: none;
+  outline: none;
+  font-family: var(--font-family-mono);
+  font-size: 0.85rem;
+  padding: 12px;
+  resize: none;
+  line-height: 1.5;
+}
+
+/* SQL Results Grid */
+.sql-results-container {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #090d16;
+  overflow: hidden;
+}
+
+.results-header {
+  background-color: #0b0f19;
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #64748b;
+  border-bottom: 1px solid var(--hana-border-color);
+}
+
+.badge {
+  background-color: #1e293b;
+  color: #ffffff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.results-scroll {
+  flex-grow: 1;
+  overflow: auto;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8rem;
+  font-family: var(--font-family-mono);
+}
+
+.results-table th {
+  background-color: #0b0f19;
+  color: #94a3b8;
+  padding: 8px 12px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--hana-border-color);
+  position: sticky;
+  top: 0;
+}
+
+.results-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #1e293b;
+  color: #cbd5e1;
+}
+
+.results-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+/* Calculation View Modeler Canvas */
+.modeler-canvas {
+  height: 60%;
+  border-bottom: 1px solid var(--hana-border-color);
+  background-color: #05080f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  overflow-y: auto;
+}
+
+.modeler-node {
+  background-color: var(--hana-panel-bg);
+  border: 1px solid var(--hana-border-color);
+  border-radius: 6px;
+  width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  z-index: 10;
+}
+
+.modeler-node:hover {
+  border-color: var(--hana-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15);
+}
+
+.node-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.node-info h4 {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.node-info p {
+  font-size: 0.7rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* Node Headers Custom Styling */
+.node-semantics {
+  border-left: 4px solid var(--hana-orange);
+}
+.node-semantics .node-icon {
+  background-color: rgba(251, 146, 60, 0.1);
+  color: var(--hana-orange);
+}
+
+.node-aggregation {
+  border-left: 4px solid var(--hana-green);
+}
+.node-aggregation .node-icon {
+  background-color: rgba(52, 211, 153, 0.1);
+  color: var(--hana-green);
+}
+
+.node-join {
+  border-left: 4px solid var(--hana-accent);
+}
+.node-join .node-icon {
+  background-color: rgba(56, 189, 248, 0.1);
+  color: var(--hana-accent);
+}
+
+.node-projection {
+  border-left: 4px solid #94a3b8;
+}
+.node-projection .node-icon {
+  background-color: rgba(148, 163, 184, 0.1);
+  color: #94a3b8;
+}
+
+/* Connectors */
+.modeler-connector {
+  height: 24px;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  z-index: 5;
+}
+
+.modeler-base-projections {
+  display: flex;
+  gap: 20px;
+}
+
+/* Modeler Details Drawer */
+.modeler-details {
+  flex-grow: 1;
+  background-color: #0b0f19;
+  border-top: 1px solid var(--hana-border-color);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.modeler-details h3 {
+  font-size: 0.85rem;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modeler-details p {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.modeler-details ul {
+  padding-left: 20px;
+  margin-top: 6px;
+}
+
+.modeler-details li {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+/* RIGHT COLUMN: Business Intelligence Dashboard */
+.dashboard-analytics-panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--dashboard-bg);
+  color: #1e293b;
+  overflow: hidden;
+}
+
+.dashboard-tabs {
+  display: flex;
+  background-color: #ffffff;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.db-tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #64748b;
+  padding: 12px 20px;
+  font-family: var(--font-family-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.db-tab-btn.active {
+  color: #0f172a;
+  border-color: #0f172a;
+  font-weight: 600;
+}
+
+.dashboard-viewport {
+  flex-grow: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+/* KPI Cards */
+.kpi-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.kpi-card {
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+}
+
+.kpi-title {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.kpi-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 6px 0;
+}
+
+.kpi-status {
+  font-size: 0.75rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kpi-status.green {
+  color: #16a34a;
+}
+
+.kpi-status.blue {
+  color: #2563eb;
+}
+
+/* Charts Grid */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.chart-container {
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chart-container.span-full {
+  grid-column: 1 / -1;
+}
+
+.chart-container h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0f172a;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 8px;
+}
+
+.canvas-wrapper {
+  flex-grow: 1;
+  position: relative;
+  height: 220px;
+  width: 100%;
+}
+
+/* HANA Code Explorer Layout */
+.code-explorer-layout {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--hana-panel-bg);
+  border-radius: 8px;
+  border: 1px solid var(--hana-border-color);
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+.code-explorer-layout .code-tabs {
+  background-color: #0b0f19;
+  border-bottom: 1px solid var(--hana-border-color);
+  display: flex;
+  overflow-x: auto;
+}
+
+.code-explorer-layout .code-tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #64748b;
+  padding: 10px 14px;
+  font-family: var(--font-family-main);
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.code-explorer-layout .code-tab-btn.active {
+  color: var(--hana-accent);
+  border-color: var(--hana-accent);
+  background-color: rgba(56, 189, 248, 0.05);
+}
+
+.code-explorer-layout .code-viewer-container {
+  flex-grow: 1;
+  padding: 16px;
+  background-color: #05080f;
+  overflow: auto;
+  min-height: 250px;
+}
+
+.code-explorer-layout #hana-code-display {
+  font-family: var(--font-family-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #a7f3d0;
+  display: block;
+  white-space: pre;
+}
+
+/* Syntax Highlighting */
+.sql-keyword { color: #f43f5e; font-weight: 600; }
+.sql-type { color: #38bdf8; }
+.sql-string { color: #34d399; }
+.sql-comment { color: #64748b; font-style: italic; }
+.sql-number { color: #f59e0b; }
+
+.code-explorer-layout .code-study-guide {
+  background-color: #0b0f19;
+  border-top: 1px solid var(--hana-border-color);
+  padding: 12px 16px;
+}
+
+.code-explorer-layout .code-study-guide h4 {
+  font-size: 0.85rem;
+  color: var(--hana-accent);
+  margin-bottom: 4px;
+}
+
+.code-explorer-layout .code-study-guide p {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
